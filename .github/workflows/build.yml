@@ -47,6 +47,11 @@ jobs:
           name: WindowsWorkspaceBlackBox-Setup-x64
           path: artifacts/installer/*.exe
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WindowsWorkspaceBlackBox-Portable-x64
+          path: artifacts/publish/WindowsWorkspaceBlackBox.exe
+          if-no-files-found: error
   release:
     needs: windows
     if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
@@ -58,11 +63,17 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           name: WindowsWorkspaceBlackBox-Setup-x64
           path: dist
-      - name: Publish installer to GitHub Releases
+      - uses: actions/download-artifact@v4
+        with:
+          name: WindowsWorkspaceBlackBox-Portable-x64
+          path: dist
+      - name: Publish installer and portable EXE to GitHub Releases
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -70,11 +81,20 @@ jobs:
           $version = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.Version
           $tag = "v$version"
           if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne $tag) { throw 'Tag and application version differ' }
-          $asset = Get-Item "dist/WindowsWorkspaceBlackBox-Setup-$version-x64.exe" -ErrorAction Stop
-          gh release view $tag --repo $env:GITHUB_REPOSITORY --json tagName 2>$null
+          $setup = Get-Item "dist/WindowsWorkspaceBlackBox-Setup-$version-x64.exe" -ErrorAction Stop
+          $portable = Get-Item "dist/WindowsWorkspaceBlackBox.exe" -ErrorAction Stop
+          $release = gh release view $tag --repo $env:GITHUB_REPOSITORY --json assets 2>$null
           if ($LASTEXITCODE -eq 0) {
-            Write-Host "Release $tag already exists; published version will not be overwritten. Increase version for a new release."
+            $names = ($release | ConvertFrom-Json).assets.name
+            $missing = @(@($setup, $portable) | Where-Object { $_.Name -notin $names })
+            if ($missing.Count -eq 0) { Write-Host "Release already complete"; exit 0 }
+            git diff --quiet $tag $env:GITHUB_SHA -- src installer Directory.Build.props WindowsWorkspaceBlackBox.slnx
+            if ($LASTEXITCODE -ne 0) { throw 'Application or installer sources differ from the published tag; increase the version.' }
+            foreach ($file in $missing) {
+              gh release upload $tag $file.FullName --repo $env:GITHUB_REPOSITORY
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
             exit 0
           }
-          gh release create $tag $asset.FullName --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "WWBB $version" --notes "Early version. Self-contained Windows x64 installer (unsigned). Explorer tab coverage and desktop flicker require interactive Windows testing."
+          gh release create $tag $setup.FullName $portable.FullName --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "WWBB $version" --notes "Early version. Self-contained Windows x64 installer and portable EXE (unsigned). Explorer tab coverage and desktop flicker require interactive Windows testing."
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

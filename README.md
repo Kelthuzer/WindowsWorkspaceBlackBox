@@ -7,13 +7,13 @@
 ## Скачать и запустить
 
 1. Откройте **[последний релиз WWBB](https://github.com/Kelthuzer/WindowsWorkspaceBlackBox/releases/latest)**.
-2. В разделе **Assets** скачайте файл `WindowsWorkspaceBlackBox-Setup-0.1.0-x64.exe` (или установщик более новой версии).
-3. Запустите установщик, затем Windows Workspace BlackBox из меню Пуск. .NET уже включён в программу. Требуется Windows x64.
+2. В разделе **Assets** выберите `WindowsWorkspaceBlackBox-Setup-0.1.0-x64.exe` (установщик, версия может быть новее) или `WindowsWorkspaceBlackBox.exe` (Portable, без установки).
+3. Запустите установщик, затем Windows Workspace BlackBox из меню Пуск. Для Portable просто сохраните EXE в постоянную папку и запустите его. .NET уже включён в программу. Требуется Windows x64.
 4. Найдите значок WWBB в трее. Windows может скрыть его под стрелкой **↑**. Главного окна при запуске нет — команды доступны по правой кнопке на значке.
 
 Кнопка **Code → Download ZIP** скачивает исходники, а не готовую программу. Артефакты Actions — временные; для скачивания используйте Releases.
 
-Для обновления завершите WWBB через **«Выход»** в трее и запустите новый установщик. Настройки и снимки сохраняются. Установщик пока без цифровой подписи.
+Для обновления завершите WWBB через **«Выход»** в трее и запустите новый установщик или замените Portable EXE. Настройки и снимки сохраняются. Установщик пока без цифровой подписи.
 
 ## Первый запуск
 
@@ -141,7 +141,7 @@ dotnet test tests/WWBB.Tests/WWBB.Tests.csproj -c Release --no-build
 dotnet publish src/WindowsWorkspaceBlackBox/WindowsWorkspaceBlackBox.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/publish
 ```
 
-Готовый файл локальной публикации: `artifacts/publish/WindowsWorkspaceBlackBox.exe`. GitHub Actions собирает и проверяет программу на Windows, выполняет тесты, создаёт установщик NSIS и публикует его напрямую в Releases. Для нового релиза необходимо повысить версию в Directory.Build.props и installer/WindowsWorkspaceBlackBox.nsi (также обновить отображаемую версию в программе). Опубликованные версии не перезаписываются. Шаги ручной приёмки: [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
+Готовый файл локальной публикации: `artifacts/publish/WindowsWorkspaceBlackBox.exe`. GitHub Actions собирает и проверяет программу на Windows, выполняет тесты, создаёт установщик NSIS и публикует его вместе с Portable EXE напрямую в Releases. Для нового релиза необходимо повысить версию в Directory.Build.props и installer/WindowsWorkspaceBlackBox.nsi (также обновить отображаемую версию в программе). Опубликованные версии не перезаписываются. Шаги ручной приёмки: [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
 
 ## API
 
