@@ -6,19 +6,14 @@
 
 ## Скачать и запустить
 
-Программа поставляется одним файлом **WindowsWorkspaceBlackBox.exe**, без установщика. .NET включён внутрь; отдельно устанавливать его не нужно. Нужна Windows x64.
+1. Откройте **[последний релиз WWBB](https://github.com/Kelthuzer/WindowsWorkspaceBlackBox/releases/latest)**.
+2. В разделе **Assets** скачайте файл `WindowsWorkspaceBlackBox-Setup-0.1.0-x64.exe` (или установщик более новой версии).
+3. Запустите установщик, затем Windows Workspace BlackBox из меню Пуск. .NET уже включён в программу. Требуется Windows x64.
+4. Найдите значок WWBB в трее. Windows может скрыть его под стрелкой **↑**. Главного окна при запуске нет — команды доступны по правой кнопке на значке.
 
-Отдельного релиза в **Releases пока нет**. Скачать готовый EXE можно из **GitHub Actions**:
+Кнопка **Code → Download ZIP** скачивает исходники, а не готовую программу. Артефакты Actions — временные; для скачивания используйте Releases.
 
-1. Откройте [список сборок](https://github.com/Kelthuzer/WindowsWorkspaceBlackBox/actions/workflows/build.yml).
-2. Выберите завершённую успешную сборку ветки **main** с зелёной галочкой.
-3. Внизу страницы в разделе **Artifacts** скачайте **WindowsWorkspaceBlackBox-x64**. Для скачивания может потребоваться вход в GitHub.
-4. GitHub выдаёт артефакты ZIP-архивом. Распакуйте единственный файл `WindowsWorkspaceBlackBox.exe` в постоянную папку и запустите его обычным пользователем.
-5. Найдите значок WWBB в трее. Windows может скрыть его под стрелкой **↑**. Главного окна при запуске нет — команды доступны по правой кнопке на значке.
-
-Кнопка **Code → Download ZIP** скачивает исходники, а не готовую программу. В старых сборках встречаются архивы Setup и Portable; новые сборки содержат только EXE.
-
-Для обновления завершите WWBB через **«Выход»** в трее, замените EXE и запустите снова. Настройки и снимки сохраняются. EXE пока без цифровой подписи.
+Для обновления завершите WWBB через **«Выход»** в трее и запустите новый установщик. Настройки и снимки сохраняются. Установщик пока без цифровой подписи.
 
 ## Первый запуск
 
@@ -146,7 +141,7 @@ dotnet test tests/WWBB.Tests/WWBB.Tests.csproj -c Release --no-build
 dotnet publish src/WindowsWorkspaceBlackBox/WindowsWorkspaceBlackBox.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/publish
 ```
 
-Готовый файл: `artifacts/publish/WindowsWorkspaceBlackBox.exe`. GitHub Actions собирает и проверяет программу на Windows, выполняет тесты и сохраняет только этот EXE. Контрольная сумма SHA-256 выводится в журнал сборки. NSIS в автоматической сборке больше не используется. Шаги ручной приёмки: [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
+Готовый файл локальной публикации: `artifacts/publish/WindowsWorkspaceBlackBox.exe`. GitHub Actions собирает и проверяет программу на Windows, выполняет тесты, создаёт установщик NSIS и публикует его напрямую в Releases. Для нового релиза необходимо повысить версию в Directory.Build.props и installer/WindowsWorkspaceBlackBox.nsi (также обновить отображаемую версию в программе). Опубликованные версии не перезаписываются. Шаги ручной приёмки: [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
 
 ## API
 
